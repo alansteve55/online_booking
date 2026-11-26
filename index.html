@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Doctor channelling: animated process flow</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600&family=Fraunces:wght@600&display=swap">
+<style>
+:root{--bg:#E8F3EF;--ink:#0E2A27;--card:#fff;--acc:#C9461F;--g:#0F6B5E;--mut:#4B6662;--ln:#9BB8B0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0E2A27;--ink:#E8F3EF;--card:#16403A;--mut:#A7C4BE;--g:#6FD1BF;--ln:#3D6D64;--acc:#FF8A62}}
+:root[data-theme=dark]{--bg:#0E2A27;--ink:#E8F3EF;--card:#16403A;--mut:#A7C4BE;--g:#6FD1BF;--ln:#3D6D64;--acc:#FF8A62}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'DM Sans',system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 40px}h1{font:600 clamp(26px,4vw,40px)/1.1 Fraunces,Georgia,serif;margin:0 0 6px}
+.wrap{overflow-x:auto;background:var(--card);border-radius:16px;padding:8px;border:2px solid var(--ln)}svg{display:block;min-width:760px;width:100%;height:auto}
+.n rect,.n polygon,.n ellipse{fill:var(--card);stroke:var(--ln);stroke-width:3;transition:fill .3s,stroke .3s}
+.n text{fill:var(--ink);font:600 15px 'DM Sans',sans-serif;text-anchor:middle}
+.n.v rect,.n.v polygon,.n.v ellipse{fill:color-mix(in srgb,var(--g) 22%,var(--card));stroke:var(--g)}
+.n.a rect,.n.a polygon,.n.a ellipse{fill:color-mix(in srgb,var(--acc) 25%,var(--card));stroke:var(--acc);stroke-width:5}
+.e{stroke:var(--ln);stroke-width:3;fill:none}.lb{fill:var(--mut);font:600 13px 'DM Sans',sans-serif;text-anchor:middle}
+.cap{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}@media(max-width:700px){.cap{grid-template-columns:1fr}}
+.box{background:var(--card);border:2px solid var(--ln);border-radius:14px;padding:14px;min-height:120px}.box h2{font:600 20px Fraunces,serif;margin:0 0 6px}
+table{width:100%;font-size:14px;border-collapse:collapse}td,th{padding:3px 6px;text-align:left;border-bottom:1px dashed var(--ln)}th{color:var(--mut)}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}.ctl button{font:inherit;font-weight:600;padding:10px 16px;border-radius:10px;border:2px solid var(--g);background:var(--card);color:var(--ink);cursor:pointer}
+.ctl button.p{background:var(--acc);border-color:var(--acc);color:#fff}.ctl label{display:flex;gap:6px;align-items:center}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style></head><body><main>
+<h1>Doctor channelling: animated process flow</h1><p style="margin:0;color:var(--mut)">Watch one patient (the token) travel through the process. Every step becomes an event in the log below.</p>
+<div class="ctl"><button class="p" id="pl">Pause</button><button id="rs">Restart</button><label><input type="checkbox" id="fl"> Payment fails once</label><label><input type="checkbox" id="cn"> Patient cancels</label><label>Speed <select id="sp"><option value="0.6">Slow</option><option value="1" selected>Normal</option><option value="2">Fast</option></select></label></div>
+<div class="wrap"><svg id="svg" viewBox="0 0 1160 500" role="img" aria-label="Process flow diagram of booking a doctor appointment from search to consultation"><defs><marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="var(--ln)"/></marker></defs><g id="eg"></g><g id="ng"></g><circle id="tk" r="11" fill="var(--acc)" stroke="#fff" stroke-width="3" cx="100" cy="70"/></svg></div>
+<div class="cap"><div class="box" aria-live="polite"><h2 id="ct">Ready</h2><p id="cd" style="margin:0">Press Restart to begin.</p></div><div class="box"><h2>Event log</h2><table><thead><tr><th>Case</th><th>Activity</th><th>Time (s)</th></tr></thead><tbody id="lg"></tbody></table></div></div>
+</main><script>
+var N={start:[100,70,'e','Start','Patient decides to see a specialist.'],search:[330,70,'r','Search\ndoctor','Filter by specialty and compare doctors and fees.'],session:[560,70,'r','Select\nsession','Choose hospital and a session date.'],number:[790,70,'r','Get appointment\nnumber','The system assigns the next number for that session.'],patient:[1020,70,'r','Enter patient\ndetails','Name, mobile number and age.'],paymeth:[1020,250,'r','Choose payment\nmethod','Card, wallet, bank app, transfer, counter or insurance.'],payok:[790,250,'d','Payment\nOK?','The gateway or bank accepts or rejects the payment.'],confirmed:[560,250,'r','Booking confirmed\n+ SMS','Reference and appointment time are sent to the patient.'],checkin:[330,250,'r','Check in\non the day','Patient registers at the hospital counter.'],consult:[100,250,'r','Consultation','The doctor sees the patient in number order.'],cancelled:[560,430,'r','Booking\ncancelled','The slot is released for other patients.'],end:[100,430,'e','End','Case closed.']};
+var E=[['start','search'],['search','session'],['session','number'],['number','patient'],['patient','paymeth'],['paymeth','payok'],['payok','confirmed'],['confirmed','checkin'],['checkin','consult'],['consult','end'],['confirmed','cancelled'],['cancelled','end']];
+var NS='http://www.w3.org/2000/svg',eg=document.getElementById('eg'),ng=document.getElementById('ng'),tk=document.getElementById('tk');
+function mk(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function trim(a,b){var A=N[a],B=N[b],dx=B[0]-A[0],dy=B[1]-A[1],h=Math.abs(dx)>Math.abs(dy),s=function(n,f){var k=n[2]=='e'?(h?60:34):n[2]=='d'?(h?82:52):(h?88:38);return k+f};return h?[A[0]+Math.sign(dx)*s(A,0),A[1],B[0]-Math.sign(dx)*s(B,6),B[1]]:[A[0],A[1]+Math.sign(dy)*s(A,0),B[0],B[1]-Math.sign(dy)*s(B,6)]}
+E.forEach(function(p){var t=trim(p[0],p[1]);mk('line',{x1:t[0],y1:t[1],x2:t[2],y2:t[3],'class':'e','marker-end':'url(#ar)'},eg)});
+function lab(x,y,s){var t=mk('text',{x:x,y:y,'class':'lb'},eg);t.textContent=s}lab(905,236,'Yes');lab(905,288,'No: retry');lab(580,350,'Cancel');
+var nodes={};for(var id in N){var n=N[id],g=mk('g',{'class':'n'},ng);nodes[id]=g;
+if(n[2]=='e')mk('ellipse',{cx:n[0],cy:n[1],rx:60,ry:34},g);else if(n[2]=='d')mk('polygon',{points:[n[0]-84,n[1],n[0],n[1]-52,n[0]+84,n[1],n[0],n[1]+52].join(' ')},g);else mk('rect',{x:n[0]-88,y:n[1]-38,width:176,height:76,rx:14},g);
+var ls=n[3].split('\n'),t0=mk('text',{x:n[0],y:n[1]+5-(ls.length-1)*9},g);ls.forEach(function(l,i){var s=mk('tspan',{x:n[0],dy:i?18:0},t0);s.textContent=l})}
+var M=['start','search','session','number','patient','paymeth','payok'],T=['confirmed','checkin','consult','end'];
+function route(){var r=M.slice();if(document.getElementById('fl').checked)r=r.concat(['paymeth','payok']);if(document.getElementById('cn').checked)r=r.concat(['confirmed','cancelled','end']);else r=r.concat(T);return r}
+var R,i,pos,seg,phase,tm,play=!matchMedia('(prefers-reduced-motion:reduce)').matches,sp=1,vis={},ev0,lg=document.getElementById('lg');
+function show(id){Object.keys(nodes).forEach(function(k){nodes[k].classList.remove('a')});nodes[id].classList.add('a');nodes[id].classList.add('v');document.getElementById('ct').textContent=N[id][3].replace('\n',' ');document.getElementById('cd').textContent=N[id][4];
+var tr=document.createElement('tr'),s=((Date.now()-ev0)/1000).toFixed(1);[ 'C1',N[id][3].replace('\n',' '),s].forEach(function(v){var td=document.createElement('td');td.textContent=v;tr.appendChild(td)});lg.insertBefore(tr,lg.firstChild);if(id=='payok'&&document.getElementById('fl').checked&&i<=6)document.getElementById('cd').textContent='The payment is rejected, so the patient returns to choose a method and tries again.'}
+function restart(){R=route();i=0;phase='stay';tm=0;lg.innerHTML='';Object.keys(nodes).forEach(function(k){nodes[k].classList.remove('v','a')});ev0=Date.now();tk.setAttribute('cx',N[R[0]][0]);tk.setAttribute('cy',N[R[0]][1]);show(R[0])}
+var last=0;function frame(ts){var dt=Math.min(ts-last,60)*sp;last=ts;if(play&&R){tm+=dt;if(phase=='stay'&&tm>900){if(i>=R.length-1){play=false;pl.textContent='Replay';}else{phase='move';tm=0}}
+else if(phase=='move'){var a=N[R[i]],b=N[R[i+1]],f=Math.min(tm/800,1),e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;tk.setAttribute('cx',a[0]+(b[0]-a[0])*e);tk.setAttribute('cy',a[1]+(b[1]-a[1])*e);if(f>=1){i++;phase='stay';tm=0;show(R[i])}}}requestAnimationFrame(frame)}
+var pl=document.getElementById('pl');pl.textContent=play?'Pause':'Play';
+pl.onclick=function(){if(pl.textContent=='Replay'){restart();play=true}else play=!play;pl.textContent=play?'Pause':'Play'};
+document.getElementById('rs').onclick=function(){restart();play=true;pl.textContent='Pause'};
+['fl','cn'].forEach(function(k){document.getElementById(k).onchange=function(){restart();play=true;pl.textContent='Pause'}});
+document.getElementById('sp').onchange=function(){sp=+this.value};
+restart();requestAnimationFrame(frame);
+</script></body></html>
